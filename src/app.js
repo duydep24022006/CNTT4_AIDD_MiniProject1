@@ -1,0 +1,43 @@
+// Sổ chi tiêu cá nhân. Chạy: node src/app.js <lệnh> [tham số]
+// Hợp đồng các lệnh (kết quả in ra, câu lỗi, mã thoát): docs/contract.md.
+const USAGE = [
+  'Cách dùng:',
+  '  node src/app.js add <ngày> <số tiền> <mã danh mục> [ghi chú]   ghi một khoản chi',
+  '  node src/app.js list [YYYY-MM]                                 các khoản chi của tháng',
+  '  node src/app.js total [YYYY-MM]                                tổng theo danh mục so với hạn mức',
+  '  node src/app.js delete <mã khoản chi>                          xóa một khoản chi của tháng này',
+  '  node src/app.js remain [mã danh mục]                           xem mức chi còn lại mỗi ngày trong tháng',
+];
+
+const { listCommand } = require('./list');
+const { totalCommand } = require('./total');
+const { addCommand } = require('./add');
+const { deleteCommand } = require('./delete');
+const { remainCommand } = require('./remain');
+
+const COMMANDS = {
+  list: listCommand,
+  total: totalCommand,
+  add: addCommand,
+  delete: deleteCommand,
+  remain: remainCommand,
+};
+
+// Chạy một lệnh. params: mảng chữ sau "node src/app.js", ví dụ ['list', '2026-12'].
+// Trả { code: mã thoát, lines: các dòng in ra màn hình (console.log), errors: các dòng báo lỗi (console.error) }.
+function run(params) {
+  const [command, ...args] = params || [];
+  if (!command || !Object.prototype.hasOwnProperty.call(COMMANDS, command)) {
+    return { code: 1, errors: USAGE };
+  }
+  return COMMANDS[command](args);
+}
+
+if (require.main === module) {
+  const result = run(process.argv.slice(2));
+  if (result.lines) console.log(result.lines.join('\n'));
+  if (result.errors) console.error(result.errors.join('\n'));
+  process.exitCode = result.code;
+}
+
+module.exports = { run, USAGE, COMMANDS };
